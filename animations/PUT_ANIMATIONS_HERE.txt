@@ -1,0 +1,8 @@
+The game loads its animations from clips.json (a small bundle of your Mixamo clips).
+
+To change a clip:
+  1. Put the new Mixamo .fbx file(s) in this folder.
+  2. Open js/config.js and change the file names under animationFiles.
+  3. Delete clips.json (otherwise the game keeps using the bundle).
+
+Tip: download Mixamo clips "Without Skin" and with "In Place" ticked - much smaller files.

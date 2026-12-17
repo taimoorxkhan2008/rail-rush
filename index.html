@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Rail Rush — AJ vs. the Peasant</title>
+<style>
+  :root { --gold:#ffc533; --ink:#0f1b2d; --red:#e8402a; }
+  * { box-sizing:border-box; -webkit-user-select:none; user-select:none; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#0f1b2d; font-family:"Segoe UI",Roboto,Arial,sans-serif; color:#fff; touch-action:none; }
+  #game, #game canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  .hidden { display:none !important; }
+  .screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; z-index:5; }
+  .panel { background:rgba(12,22,40,.78); border:2px solid rgba(255,255,255,.15); border-radius:22px; padding:26px 34px; text-align:center; backdrop-filter:blur(6px); box-shadow:0 20px 60px rgba(0,0,0,.45); max-width:92vw; }
+  h1 { margin:0; font-size:clamp(42px,8vw,86px); letter-spacing:3px; font-weight:900; line-height:.95;
+       background:linear-gradient(180deg,#fff 0%,#ffe27a 45%,#ff9b1f 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+       filter:drop-shadow(0 6px 0 #9a3b00) drop-shadow(0 10px 18px rgba(0,0,0,.5)); font-style:italic; }
+  .sub { font-size:clamp(15px,2.3vw,22px); font-weight:700; color:#bfe1ff; letter-spacing:1px; margin-top:6px; }
+  button { font:inherit; font-weight:900; font-size:22px; letter-spacing:1px; color:var(--ink); background:linear-gradient(#ffe36b,#ffb21c); border:none; border-radius:16px; padding:14px 46px; cursor:pointer;
+           box-shadow:0 6px 0 #b86b00, 0 10px 20px rgba(0,0,0,.35); transition:transform .08s; }
+  button:active { transform:translateY(4px); box-shadow:0 2px 0 #b86b00; }
+  button.alt { background:linear-gradient(#e9f2ff,#a9c6ea); box-shadow:0 6px 0 #5b7ba5, 0 10px 20px rgba(0,0,0,.35); font-size:17px; padding:10px 26px; }
+  .stats { display:flex; gap:28px; justify-content:center; margin:6px 0 4px; font-weight:800; }
+  .stats div span { display:block; font-size:12px; color:#9fb6d3; letter-spacing:1px; font-weight:700; }
+  .controls { font-size:14px; color:#cfe0f5; line-height:1.6; margin-top:6px; }
+  kbd { background:#fff; color:#123; border-radius:5px; padding:1px 7px; font-weight:800; font-size:12px; box-shadow:0 2px 0 #8aa; }
+  .settings { display:flex; gap:16px; align-items:center; justify-content:center; flex-wrap:wrap; font-size:13px; color:#cfe0f5; margin-top:8px; }
+  .settings input[type=range] { width:110px; } select { font:inherit; border-radius:8px; padding:2px 6px; }
+  #assetinfo { position:fixed; bottom:8px; left:0; right:0; text-align:center; font-size:11px; color:rgba(255,255,255,.7); z-index:6; text-shadow:0 1px 2px #000; padding:0 10px; }
+  #loading { position:fixed; inset:0; z-index:20; background:radial-gradient(circle at 50% 40%,#23406b,#0b1424); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; }
+  .bar { width:min(460px,80vw); height:14px; border-radius:10px; background:rgba(255,255,255,.12); overflow:hidden; }
+  #loadbar { height:100%; width:0; background:linear-gradient(90deg,#ffd34d,#ff8a1f); transition:width .2s; }
+  #loadtext { font-size:14px; color:#bcd; }
+  /* HUD */
+  #hud { position:fixed; inset:0; pointer-events:none; z-index:4; }
+  .score { position:absolute; top:14px; right:18px; text-align:right; font-weight:900; text-shadow:0 3px 0 rgba(0,0,0,.35); }
+  #score { font-size:clamp(28px,4.4vw,46px); letter-spacing:1px; }
+  .coinrow { font-size:clamp(20px,3vw,30px); color:var(--gold); margin-top:2px; }
+  .coinrow::before { content:''; display:inline-block; width:.8em; height:.8em; border-radius:50%; background:radial-gradient(circle at 35% 35%,#fff7c2,#ffc533 45%,#b27600); vertical-align:-2px; margin-right:6px; box-shadow:0 0 0 2px #8a5a00 inset; }
+  #mult { position:absolute; top:16px; left:84px; font-weight:900; font-size:26px; background:rgba(0,0,0,.35); border-radius:12px; padding:4px 12px; }
+  #mult.hot { background:#2f8dff; box-shadow:0 0 18px #4ab0ff; }
+  #btn-pause { pointer-events:auto; position:absolute; top:14px; left:16px; width:52px; height:52px; padding:0; font-size:22px; border-radius:14px; }
+  #powerups { position:absolute; left:16px; top:80px; display:flex; flex-direction:column; gap:8px; }
+  .pu { display:flex; align-items:center; gap:8px; background:rgba(0,0,0,.35); padding:6px 10px; border-radius:12px; font-size:22px; }
+  .pu .bar { width:110px; height:9px; } .pu .bar i { display:block; height:100%; background:linear-gradient(90deg,#7cf,#38f); }
+  #danger { position:absolute; inset:0; box-shadow:inset 0 0 120px 30px rgba(255,40,20,.55); opacity:0; transition:opacity .25s; }
+  #danger.show { opacity:1; animation:pulse 0.9s infinite; }
+  @keyframes pulse { 50% { opacity:.45; } }
+  #toast { position:fixed; top:22%; left:50%; transform:translate(-50%,-10px); font-weight:900; font-size:clamp(18px,3vw,28px); text-shadow:0 3px 0 #000a; opacity:0; transition:all .25s; z-index:6; pointer-events:none; text-align:center; }
+  #toast.show { opacity:1; transform:translate(-50%,0); }
+  .go-big { font-size:56px; font-weight:900; color:#fff; }
+  .newbest { color:#ffd84a; font-weight:900; font-size:20px; animation:pulse .8s infinite; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }</script>
+</head>
+<body>
+<div id="game"></div>
+
+<div id="loading">
+  <h1>RAIL RUSH</h1><div class="sub">AJ vs. the Peasant</div>
+  <div class="bar"><div id="loadbar"></div></div>
+  <div id="loadtext">Starting…</div>
+</div>
+
+<div id="title" class="screen hidden">
+  <div style="margin-top:-28vh;text-align:center"><h1>RAIL RUSH</h1><div class="sub">AJ vs. the Peasant</div></div>
+  <div class="panel" style="margin-top:auto;margin-bottom:9vh">
+    <div class="stats"><div><span>BEST</span><b id="best">0</b></div><div><span>TOTAL COINS</span><b id="total-coins">0</b></div></div>
+    <button id="btn-play">▶ PLAY</button>
+    <div class="controls"><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> change lane &nbsp; <kbd>↑</kbd> / <kbd>W</kbd> / <kbd>Space</kbd> jump &nbsp; <kbd>↓</kbd> / <kbd>S</kbd> roll &nbsp; <kbd>P</kbd> pause<br>On touch screens: swipe left, right, up and down.</div>
+    <div class="settings">
+      <label>Music <input id="vol-music" type="range" min="0" max="100"></label>
+      <label>Sound <input id="vol-sfx" type="range" min="0" max="100"></label>
+      <label>Graphics <select id="quality"><option value="low">Low (fast)</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden"><div class="panel"><div class="go-big">PAUSED</div><br><button id="btn-resume">RESUME</button><br><br><button id="btn-quit" class="alt">QUIT TO MENU</button></div></div>
+
+<div id="gameover" class="screen hidden"><div class="panel">
+  <div style="font-size:22px;font-weight:900;color:#ff8f7a">BUSTED!</div>
+  <div id="go-reason" style="color:#cfe0f5;margin:4px 0 10px"></div>
+  <div class="go-big" id="go-score">0</div><div id="go-new" class="newbest hidden">NEW BEST!</div>
+  <div class="stats"><div><span>COINS</span><b id="go-coins">0</b></div><div><span>DISTANCE</span><b id="go-dist">0</b></div><div><span>BEST</span><b id="go-best">0</b></div></div><br>
+  <button id="btn-again">↻ RUN AGAIN</button><br><br><button id="btn-menu" class="alt">MENU</button>
+</div></div>
+
+<div id="hud" class="hidden">
+  <button id="btn-pause" class="alt">❚❚</button><div id="mult">×1</div>
+  <div class="score"><div id="score">0</div><div class="coinrow" id="coins">0</div></div>
+  <div id="powerups"></div><div id="danger"></div>
+</div>
+<div id="toast"></div>
+<div id="assetinfo"></div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

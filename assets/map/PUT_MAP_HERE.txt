@@ -1,0 +1,4 @@
+The railway map lives here: Subway_Railway_Environment.glb
+
+If you edit the map in Blender, export it as .glb with File > Export > glTF 2.0 and, under
+Data > Compression, tick "Compression" - this keeps the file small enough for GitHub.
