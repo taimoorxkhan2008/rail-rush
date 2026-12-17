@@ -2,8 +2,8 @@
 
 A 3D endless-runner browser game. AJ sprints along three railway lanes while the Peasant chases him: dodge trains, jump barriers, roll under gates, run across train roofs and grab coins and power-ups. The game gets faster the longer you survive.
 
-▶ **Play now:** https://YOUR-USERNAME.github.io/rail-rush/
-
+▶ **Play now:** [https://YOUR-USERNAME.github.io/rail-rush/
+](https://taimoorxkhan2008.github.io/rail-rush/)
 ## Controls
 
 | Action | Keyboard | Touch |
